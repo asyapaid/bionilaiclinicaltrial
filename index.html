@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BioNilai trial decisions</title>
+<meta name="claude:search" content="A role-based branching scenario about the ethics of a clinical trial of a probiotic supplement for teenagers at a fictional company, BioNilai. Players choose one of four roles (investigator, ethics committee member, investor, co-researcher) and make eight decisions on consent, vulnerable participants, coercion, conflict of interest, bias, confidentiality and transparency. Each choice shows its consequences, moves a public trust meter and leads to one of three endings with a decision log. A built-in group worksheet asks the team to connect their roles, fix the protocol and give a verdict. A choose-your-path classroom activity for research ethics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1a20);--ink:light-dark(#10262e,#e7f1f3);--deep:#0f3b4c;--soft:light-dark(#eaf4f6,#13303a);--line:light-dark(#cfe0e4,#24434e);--muted:light-dark(#4b6670,#9fb8bf);--acc:#ff6b4a;--good:#1f9d6a;--mid:#d99a00;--bad:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+h2{font-size:clamp(24px,3.4vw,34px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 1em;max-width:68ch}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+.btn{min-height:46px;padding:10px 22px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:600;font-size:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header b{font-family:Manrope,sans-serif;font-size:18px}
+header span{opacity:.8;font-size:14px}
+#meter{display:none;align-items:center;gap:10px;font-size:14px}
+#meter .bar{width:150px;height:10px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+#meter i{display:block;height:100%;background:var(--acc);transition:width .5s}
+</style>
+<header class="band" style="padding-block:14px">
+  <div class="wrap">
+    <div><b>BioNilai Clinical Trial</b> <span>· Research ethics branching scenario</span></div>
+    <div id="meter"><span>Public trust</span><div class="bar"><i id="mfill"></i></div><span id="mval"></span></div>
+  </div>
+</header>
+
+<style>
+#app .hero{background:var(--deep);color:#fff}
+#app .hero p{color:#d5e6ea}
+.case{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+.case svg{width:100%;height:auto;max-height:260px}
+@media(max-width:700px){.case{grid-template-columns:minmax(0,1fr)}}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.role{text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.role:hover{border-color:var(--acc)}
+.role .who{display:flex;gap:12px;align-items:center}
+.role small{color:var(--muted);font-size:14px}
+.av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 18px Manrope,sans-serif}
+.q{max-width:760px;margin:0 auto}
+.step{color:var(--muted);font-size:14px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sit{background:var(--soft);border-radius:14px;padding:20px;margin:12px 0 20px;font-size:17px}
+.opts{display:grid;gap:12px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-size:16px;min-height:52px}
+.opt:hover{border-color:var(--acc)}
+.fb{border-radius:14px;padding:20px;margin:14px 0 20px;border-left:6px solid var(--mid);background:var(--soft);font-size:17px}
+.fb.good{border-color:var(--good)}.fb.bad{border-color:var(--bad)}
+.picked{font-size:15px;color:var(--muted);margin-bottom:6px}
+.end{border-radius:16px;padding:24px;color:#fff;margin-bottom:22px}
+.end.trusted{background:var(--good)}.end.investigation{background:#b77d00}.end.shutdown{background:var(--bad)}
+.end p{color:#fff}
+.reflect{border:2px dashed var(--acc);border-radius:14px;padding:18px;margin:0 0 22px}
+.log{display:grid;gap:10px;margin-bottom:24px}
+.log>div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px}
+.dot{width:14px;height:14px;border-radius:50%;margin-top:5px}
+.dot.good{background:var(--good)}.dot.mid{background:var(--mid)}.dot.bad{background:var(--bad)}
+.log p{margin:4px 0 0;font-size:15px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+header{position:sticky;top:0;z-index:5}
+@media(max-width:600px){
+ .band{padding-block:20px}
+ header .wrap{gap:6px}
+ header span{display:none}
+ #meter{width:100%}#meter .bar{flex:1;width:auto}
+ #meter span{display:inline}
+ .case svg{max-height:150px}
+ .sit,.fb{padding:16px;font-size:16px}
+ .end{padding:18px}
+ .opt{padding:12px 14px}
+ .row .btn,.q>.btn{width:100%}
+ .log>div{padding:10px 12px;gap:10px}
+ .step .av{width:44px;height:44px;font-size:16px}
+}
+</style>
+<style>
+.ws .part{border-top:3px solid var(--deep);padding-top:18px;margin-top:28px}
+.ws .part:first-of-type{margin-top:8px}
+.ws label{display:block;font-weight:600;margin:16px 0 6px}
+.ws label small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.ws textarea,.ws input{width:100%;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+.ws textarea{min-height:110px;resize:vertical}
+.ws textarea:focus,.ws input:focus{outline:none;border-color:var(--acc)}
+.ws .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 16px}
+.ws .rolehead{display:flex;gap:10px;align-items:center;margin-top:20px}
+.ws .rolehead .av{width:36px;height:36px;font-size:13px}
+.ws .tools{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;margin-top:28px}
+@media(max-width:600px){.ws .tools{position:static}}
+#note{font-size:14px;color:var(--muted);min-height:1.4em;margin-top:6px}
+.cta{background:var(--soft)}
+#printout{display:none}
+@media print{header,#app{display:none!important}#printout{display:block;color:#000;font:12pt/1.45 Inter,sans-serif}#printout h2{font-size:18pt}#printout h3{font-size:14pt;margin-top:14pt}#printout p{margin:2pt 0 8pt;white-space:pre-wrap}#printout b{display:block}}
+</style>
+<main id="app"></main>
+<div id="printout"></div>
+
+<script>
+{
+const C={consent:'Informed consent & assent',vuln:'Vulnerable participants',coerce:'Coercion & undue influence',coi:'Conflict of interest',bias:'Bias',conf:'Data confidentiality',trans:'Transparency'};
+
+const ROLES=[
+{id:'pi',name:'Dr. Aina Rahman',title:'Principal Investigator',color:'#e4572e',ini:'AR',spot:'consent',
+ blurb:'You lead the trial and work directly with the schools, the pupils and their families.',
+ intro:'You are the Principal Investigator. Your name is on the protocol, and you are responsible for every participant in this trial. The school is eager to help, BioNilai wants speed, and 120 teenagers are about to trust you.',
+ critical:[1,7],
+ q:[
+ {c:'consent',t:'Getting agreement',s:'Puan Rosnah, the principal of SMK Seri Nilai, wants to help: "I\'ll ask the class teachers to send the consent forms home with the pupils. Parents just sign and return. Much faster."',o:[
+  ['good','Hold an information session for parents, and a separate, age-appropriate session for pupils. Collect parental consent and pupil assent separately.','It takes two extra weeks. Parents ask sharp questions about side effects, and three families decide not to join once they understand the risks. The ones who join know what they agreed to.'],
+  ['mid','Send the forms home, but attach a detailed information sheet and your phone number for questions.','Forms come back quickly. Later you discover that many pupils never saw the sheet, and several parents thought it was a routine school health check.'],
+  ['bad','Let the principal sign a group consent for the class to save time.','Enrolment is done in two days. A week later, a father calls you, furious: nobody ever asked him about his son joining a trial.']]},
+ {c:'consent',t:'A quiet "no"',s:'During the pupil session, Mira, 13, tells you quietly that she does not want to take part. She hates swallowing capsules and is scared of blood tests. Her mother has already signed the consent form.',o:[
+  ['good','Respect Mira\'s refusal. Thank her, and record that she declined.','Mira looks relieved. Her mother is surprised, but accepts it once you explain that in research, a young person\'s refusal must be respected.',{mira:false}],
+  ['mid','Ask her mother to talk it over with her at home, then accept whatever the mother reports back.','The next day her mother says, "She\'s fine with it now." You never hear it from Mira herself.',{mira:true}],
+  ['bad','Enrol her. Her mother is the legal guardian, so the consent is valid.','Mira is enrolled. She does not complain, but she starts hiding some of her capsules in her bag.',{mira:true}]]},
+ {c:'vuln',t:'Bonus marks',s:'A form teacher, keen to support the study, announces: "Pupils who join the BioNilai study will get 5 bonus co-curriculum marks."',o:[
+  ['good','Ask the school to withdraw the offer. Joining must have no link to marks or standing at school.','Sign-ups dip a little. The pupils who stay are there because they want to be.'],
+  ['mid','Let the bonus stay, but remind pupils that they are still free to say no.','Pupils hear "you can say no", and they also hear "you lose marks if you do". Almost the whole class signs up.'],
+  ['bad','Welcome it. Higher enrolment means a stronger study.','Enrolment jumps. A parent later complains to the district education office that her son felt he had no real choice.']]},
+ {c:'coerce',t:'Twenty extra participants',s:'BioNilai\'s operations manager emails you: "Enrolment is slow. Add 20 of our production staff to the trial. Their supervisors will sign them up this week."',o:[
+  ['good','Refuse recruitment by supervisors. If staff join at all, it must be through an independent recruiter, truly voluntary, and approved by the ethics committee.','The manager is annoyed. The ethics committee later points to your reply as the right way to handle it.'],
+  ['mid','Accept the staff, but ask each one to sign a form stating that they joined voluntarily.','Everyone signs. A form that says "voluntary" does not make it voluntary when your supervisor hands it to you.'],
+  ['bad','Accept. They are adults and can decide for themselves.','Twenty staff join overnight. Two of them later say they were told it was "expected". The ethics committee also asks why adult data is in a trial about teenagers.']]},
+ {c:'coi',t:'A completion bonus',s:'BioNilai offers you a RM15,000 "completion bonus" if the trial finishes two months ahead of schedule.',o:[
+  ['good','Decline the bonus, and report the offer to the ethics committee.','The committee notes your declaration. Your timeline stays realistic, and nobody can question why you made your decisions.'],
+  ['mid','Accept the bonus, but promise yourself it will not affect your decisions.','Every time you think about pausing the trial for a safety check, you also think about the deadline.'],
+  ['bad','Accept it and keep it private. It is a normal incentive in industry.','Months later, a journalist finds the payment in BioNilai\'s accounts. Your independence is now in question.']]},
+ {c:'bias',t:'Choosing participants',s:'Your research assistant suggests: "Let\'s pick pupils with good attendance and no health problems. Fewer dropouts, cleaner results."',o:[
+  ['good','Use the eligibility criteria approved in the protocol, and randomly assign pupils to the probiotic or the placebo group.','A few pupils drop out, but the two groups are comparable. Your results will describe real teenagers.'],
+  ['mid','Pick the healthiest pupils, but still assign them to groups at random.','The study runs smoothly, but the results now only describe the healthiest teens, not the ones who will actually buy the product.'],
+  ['bad','Hand-pick the pupils yourself and place the most promising ones in the probiotic group.','The probiotic group looks healthier on day one, before anyone has swallowed a single capsule.']]},
+ {c:'conf',t:'A list for the school',s:'Puan Rosnah asks: "Could you send me the list of pupils in the study, with their blood test results? I\'d like to know who is unhealthy."',o:[
+  ['good','Decline. Results go only to each family. The school may receive anonymous, group-level summaries at most.','Puan Rosnah is disappointed but understands. Families trust you more for it.'],
+  ['mid','Send only the names of pupils who joined, without any results.','Within a week, pupils are teasing classmates as "the BioNilai lab rats".'],
+  ['bad','Send it. The school has a duty of care for its pupils.','The list is forwarded to a parents\' WhatsApp group. One pupil\'s anaemia result becomes gossip.']]},
+ {c:'trans',t:'Week 6',s:st=>st.mira?'In week 6, Mira, the pupil who did not want to join, develops a rash and stomach cramps. Her mother is worried. BioNilai asks you not to file a formal report: "Probably something she ate."':'In week 6, a 14-year-old participant develops a rash and stomach cramps. His parents are worried. BioNilai asks you not to file a formal report: "Probably something he ate."',o:[
+  ['good','Report it as an adverse event to the ethics committee and the safety monitors, and arrange medical follow-up.','The monitors review it and find two similar cases. The dose is adjusted, and nobody else is harmed.'],
+  ['mid','Arrange medical care, but wait to see whether more cases appear before reporting.','Two more pupils develop rashes before you report. The committee asks why you waited.'],
+  ['bad','Record it as "unrelated to the study" and move on.','Three weeks later, the rash cases reach a newspaper. The ethics committee suspends the trial.']]}
+ ],
+ end:{trusted:'The trial finishes on a realistic timeline. The results are modest but believable, and families say they felt respected. The ethics committee uses your consent process as an example for other teams.',
+  investigation:'The trial finishes, but a parent\'s complaint triggers an ethics committee review. Some of your shortcuts are now on record, and your results will be read with suspicion.',
+  shutdown:'The ethics committee suspends the trial. The data collected so far cannot be used, and parents have lost trust in both the school and BioNilai.'},
+ extra:st=>st.mira?'Mira never wanted to be in this trial. Her mother agreed for her, but nobody heard Mira herself.':'',
+ reflect:'Which of your decisions protected the pupils\' right to say no, and which quietly took it away?'},
+
+{id:'ec',name:'Prof. Lim Wei Ling',title:'Research Ethics Committee member',color:'#2f7de1',ini:'LW',spot:'vuln',
+ blurb:'You review the trial before it starts and decide what conditions it must meet.',
+ intro:'You sit on the Research Ethics Committee. No participant will ever meet you, but every one of them depends on what you approve. BioNilai\'s protocol has just landed on your desk, and the company wants an answer this month.',
+ critical:[0,1],
+ q:[
+ {c:'consent',t:'One signature',s:'The protocol arrives. The only consent document is a one-page form for parents to sign. There is nothing for the pupils themselves.',o:[
+  ['good','Send it back. Require an assent form and process written for 13 to 17 year olds, alongside parental consent.','The team revises it. The new assent sheet uses short sentences and pictures. Pupils actually read it.'],
+  ['mid','Approve on condition that researchers "explain the study verbally" to the pupils.','Approval goes out. Nobody checks what is said, or whether pupils are told they can refuse.'],
+  ['bad','Approve. Parents are the legal decision-makers for minors.','The trial begins. Complaints later show that several pupils never knew they could refuse.']]},
+ {c:'vuln',t:'"It\'s basically yoghurt"',s:'The protocol has no plan for monitoring safety. BioNilai\'s letter says: "It\'s a natural probiotic. It\'s basically yoghurt."',o:[
+  ['good','Require an independent Data Safety Monitoring Board, with clear rules for when the trial must stop.','The board is set up. In week 6, it spots a pattern of rashes early.'],
+  ['mid','Ask the research team to send the committee monthly safety summaries.','Reports arrive, written by the same team that is under pressure to finish. Problems show up late.'],
+  ['bad','Accept it. Probiotics are low risk.','Nobody independent is watching. When problems appear, nobody notices for weeks.']]},
+ {c:'vuln',t:'If something goes wrong',s:'Who pays if a pupil is harmed? The protocol does not say. There is also no doctor with experience treating adolescents on the team.',o:[
+  ['good','Require insurance cover for all participants and a paediatrician on the study team.','BioNilai complains about the cost but agrees. Families are told clearly what happens if something goes wrong.'],
+  ['mid','Ask BioNilai to promise in a letter that it will "cover reasonable costs".','The letter is vague. When a family later asks for help, BioNilai argues about what "reasonable" means.'],
+  ['bad','Leave it. Parents\' own health insurance will cover it.','One family faces a large hospital bill. The committee is blamed for approving the gap.']]},
+ {c:'coerce',t:'A second application',s:'BioNilai applies to add 20 of its own production staff to the trial. Their supervisors will recruit them.',o:[
+  ['good','Reject recruitment by supervisors. Allow only independent recruitment, with written protection from any job consequence for refusing or withdrawing.','Only a handful of staff volunteer, and each of them chose freely.'],
+  ['mid','Approve, as long as every staff member signs a statement that joining is voluntary.','Staff sign in front of their supervisors. The signatures tell you very little.'],
+  ['bad','Approve. Staff are adults and can decide for themselves.','Months later, a staff member writes to the committee anonymously: refusing felt like risking her job.']]},
+ {c:'coi',t:'A colleague\'s link',s:'Just before the vote, you learn that Dr. Kamal, a fellow committee member, is a paid consultant for BioNilai.',o:[
+  ['good','Ask Dr. Kamal to declare the interest formally and leave this review.','He steps out. The committee\'s decision carries more weight because of it.'],
+  ['mid','Let him stay, but ask him to "be objective".','He argues strongly in favour of approval. Afterwards, members wonder whose interest he was serving.'],
+  ['bad','Say nothing. He is experienced and his input is useful.','When his consultancy becomes public, every decision the committee made on this trial is questioned.']]},
+ {c:'bias',t:'No comparison group',s:'The design has no placebo group. The researchers will know who takes the probiotic, and they will rate each pupil\'s "wellbeing" themselves.',o:[
+  ['good','Require a placebo group, random assignment, and double-blinding.','The trial will take longer, but any difference it finds will be believable.'],
+  ['mid','Require a placebo group, but allow the researchers to know who is on which product.','Researchers who know who got the probiotic tend to rate those pupils as "better". The data leans.'],
+  ['bad','Accept it. A placebo group is unfair to the pupils who miss out.','With no comparison, the trial cannot show whether the probiotic did anything. BioNilai will still advertise it as "clinically tested".']]},
+ {c:'conf',t:'Customer insights',s:'The data plan says identifiable participant data will be shared with BioNilai\'s marketing department for "customer insights".',o:[
+  ['good','Allow only coded data to leave the research team, stored securely with limited access, in line with data protection law.','Marketing gets nothing it can trace back to a child. The research team keeps the key.'],
+  ['mid','Allow it if parents tick a box on the consent form.','The box is on page three. Most parents tick it without noticing. Pupils start receiving promotions.'],
+  ['bad','Approve. BioNilai paid for the study, so it owns the data.','A year later, a data leak at BioNilai exposes the names and health details of 120 teenagers.']]},
+ {c:'trans',t:'Registration and results',s:'Should the committee require the trial to be registered publicly before it starts, and all of its results, positive or negative, to be published?',o:[
+  ['good','Yes. Require registration in a public trial registry before enrolment, and publication of all results.','Anyone can now check what the trial promised to measure, and whether it reported it.'],
+  ['mid','Require registration only. Publishing results is up to the sponsor.','The trial is registered. When the results disappoint, they are never published, and nobody outside knows why.'],
+  ['bad','No. Publication decisions belong to the company.','The trial quietly disappears from view. Only the good news ever reaches the public.']]}
+ ],
+ end:{trusted:'Your conditions slowed BioNilai down, but the trial that ran was safe, fair and believable. When problems appeared, the systems you required caught them early.',
+  investigation:'The trial ran, but the gaps you allowed became visible. A complaint reaches the Ministry, and the committee is asked to explain its approval.',
+  shutdown:'The trial is halted after harm to participants, and an inquiry asks why the committee approved it. Public trust in local research takes the hit.'},
+ extra:()=>'',
+ reflect:'Teenagers cannot fully protect themselves in a trial. Which of your conditions did that job for them, and which left them exposed?'},
+
+{id:'inv',name:'En. Harith Zainal',title:'Investor and BioNilai board member',color:'#b8860b',ini:'HZ',spot:'coerce',
+ blurb:'Your fund has money in BioNilai. You want the product on shelves, fast.',
+ intro:'You are the lead investor in BioNilai and sit on its board. Your fund needs NutriBiome Teen launched within six months, before the next funding round. You do not run the trial, but your pressure reaches everyone who does.',
+ critical:[2,5],
+ q:[
+ {c:'consent',t:'Two extra weeks',s:'Dr. Aina\'s team says separate parent and pupil sessions will add two weeks. Your fund is counting the days.',o:[
+  ['good','Accept the delay. Tell the team to do consent properly. A rushed process is a legal and reputational risk.','The launch slips by two weeks. Nobody will ever be able to say the pupils did not know what they joined.'],
+  ['mid','Ask the team to "streamline" consent into a single school assembly for parents and pupils together.','The hall is noisy. Pupils hear "free probiotics" and very little else.'],
+  ['bad','Push for parental signatures only. "They are children. Parents decide."','You save two weeks. You also leave the pupils\' own voices out of a study on their bodies.']]},
+ {c:'vuln',t:'Budget cuts',s:'The finance team proposes cutting the safety monitoring budget by 60%. "It\'s a probiotic, not a drug."',o:[
+  ['good','Keep full safety monitoring. The participants are teenagers.','It costs more. In week 6, the monitoring catches a problem early.'],
+  ['mid','Cut it by half and monitor only the first four weeks.','The reactions start in week 6, after monitoring has stopped.'],
+  ['bad','Cut it, and move the savings into marketing.','The billboards look great. Nobody is watching the participants.']]},
+ {c:'coerce',t:'Our own staff',s:'Enrolment is slow. You propose adding BioNilai\'s own production staff to the trial. How should they be recruited?',o:[
+  ['good','Only through an independent recruiter, with no involvement from managers, no link to job performance, and approval from the ethics committee.','Only six staff volunteer, far fewer than you hoped, but each one chose freely.',{press:false}],
+  ['mid','Ask supervisors to "encourage" their teams, and offer a day of paid leave for joining.','Thirty staff sign up in a day. Several later admit they joined because their supervisor was watching.',{press:true}],
+  ['bad','Make it part of a company "wellness programme" that all production staff are expected to join.','Every production worker is now a participant. The ethics committee also asks how adult factory staff can tell you anything about teenagers.',{press:true}]]},
+ {c:'coerce',t:'Siti wants out',s:st=>st.press?'Siti, a production operator recruited through her supervisor, wants to withdraw after feeling dizzy. Her supervisor has already told HR. HR asks you, as a board member, whether this should go into her performance review.':'Siti, one of the staff volunteers, wants to withdraw after feeling dizzy. HR hears about it and asks you, as a board member, whether this should go into her performance review.',o:[
+  ['good','No. Withdrawing must have no effect on her job. Instruct HR to keep trial participation completely out of employment records.','Siti withdraws and gets checked by a doctor. Other staff notice that saying no is safe.'],
+  ['mid','Keep it off her record, but ask her supervisor to have a "friendly chat" with her about staying in.','Siti stays in the trial. She stops reporting her dizziness.'],
+  ['bad','Note it. Commitment to company projects matters.','Word spreads on the factory floor. Nobody else dares to withdraw, whatever they feel.']]},
+ {c:'coi',t:'Motivating the researchers',s:'Your fund wants strong results. A colleague suggests offering Dr. Aina a bonus that grows if the results are "positive for the product".',o:[
+  ['good','Reject it. Payment to researchers must be fixed, disclosed, and never tied to the outcome.','Dr. Aina\'s results will be hers, not yours. That is exactly what will make them worth something.'],
+  ['mid','Offer a bonus for finishing on time instead of for results.','It sounds neutral, but a researcher racing a deadline may cut safety checks. And it still has to be disclosed.'],
+  ['bad','Offer it. Money motivates.','When the payment becomes known, every positive result from the trial is treated as bought.']]},
+ {c:'bias',t:'Weak interim data',s:'Interim data shows no clear benefit. The funding round is in eight weeks. Someone suggests "holding back" the weak data for now.',o:[
+  ['good','Leave the data with the independent researchers. Investors do not touch trial data.','The round is harder to sell. But nothing you said can be used against you later.'],
+  ['mid','Ask the researchers to "look again" and find a subgroup that shows a benefit.','They find one subgroup with a small benefit, out of twenty they checked. By chance alone, one usually will.'],
+  ['bad','Ask them to delay reporting the weak results until after the funding round.','The round closes. Six months later, new investors discover what was held back, and lawyers get involved.']]},
+ {c:'conf',t:'HR wants the data',s:'HR and the company\'s insurer ask for the trial health data of the staff who took part.',o:[
+  ['good','Refuse. Participants\' health data stays with the research team, coded and protected.','HR is told no. Staff learn that their health data is safe, even from their own employer.'],
+  ['mid','Share only the names of staff and whether they "completed" the trial.','HR now knows who dropped out, and quietly wonders why.'],
+  ['bad','Share it. The company pays for their insurance.','Two staff members have their insurance reviewed. Trust inside the company collapses.']]},
+ {c:'trans',t:'Mixed results',s:'The final results are mixed. You want to stop publication until after the product launch.',o:[
+  ['good','Allow full, timely publication of all results, including the disappointing ones.','The launch messaging becomes more modest, and much harder to attack.'],
+  ['mid','Allow publication, but only after the launch. "Just a short delay."','By the time the paper appears, thousands of teenagers are already taking a product whose benefits are unclear.'],
+  ['bad','Block publication. The data belongs to the company.','A whistleblower leaks the results. The headline writes itself.']]}
+ ],
+ end:{trusted:'The launch came later and with smaller claims, but BioNilai\'s reputation is intact, and the next funding round is built on results nobody can attack.',
+  investigation:'NutriBiome Teen launches, but questions about how the trial was run follow it everywhere. Regulators open an inquiry, and your fund\'s name is in the story.',
+  shutdown:'The trial is shut down and the launch is cancelled. Your pressure is named as part of the problem, and the funding round collapses.'},
+ extra:st=>st.press?'Staff joined because their supervisors were watching. In a company, "please volunteer" from your boss is rarely a free choice.':'',
+ reflect:'You never touched a capsule or a form. How did your decisions still shape what happened to participants?'},
+
+{id:'co',name:'Dr. Farid Hakim',title:'Co-investigator and statistician',color:'#1f9d8a',ini:'FH',spot:'coi',
+ blurb:'You analyse the data. You also own shares in BioNilai.',
+ intro:'You are the trial\'s co-investigator and statistician. Years ago you consulted for BioNilai and were paid partly in shares, now worth about RM80,000. Nobody on the team knows. The numbers in this trial will pass through your hands.',
+ critical:[1,2],
+ q:[
+ {c:'consent',t:'Signed in a minute',s:'While collecting assent forms, you notice several pupils signing in under a minute while chatting with friends. One of them asks you, "What\'s a placebo?"',o:[
+  ['good','Pause. Arrange for these pupils to have the study explained again, and check they understand before they continue.','It costs half a day. Two pupils decide not to join once they understand what a placebo means.'],
+  ['mid','Answer that one pupil\'s question and carry on collecting.','One pupil now understands. The others still do not.'],
+  ['bad','Collect the forms. They have signed, so it is done.','You have signatures. You do not have understanding.']]},
+ {c:'coi',t:'Your shares',s:'The trial is about to start. You still hold your BioNilai shares, and they will rise if the trial looks good.',o:[
+  ['good','Declare the shares formally to the ethics committee and the research team, and in any publication.','The committee lets you stay, but an independent statistician will check your analysis.',{coi:'good'}],
+  ['mid','Mention it to Dr. Aina informally over coffee, but keep it out of writing.','Dr. Aina knows. Officially, nobody does.',{coi:'mid'}],
+  ['bad','Keep quiet. Your shares are a private matter.','Nobody knows. For now.',{coi:'bad'}]]},
+ {c:'bias',t:'Three poor scores',s:'Interim results: the probiotic group is not significantly better than placebo. You notice three pupils in the probiotic group with very poor scores.',o:[
+  ['good','Stick to the analysis plan registered at the start, and report the results as they are.','The result is "no significant difference". Disappointing, and honest.',{bias:'good'}],
+  ['mid','Run it both ways, and report the version without the three pupils, with a footnote.','The headline now says "significant benefit". Very few readers check footnotes.',{bias:'mid'}],
+  ['bad','Remove the three pupils as "outliers" and switch the main outcome to one that looks better.','The probiotic now "works". The trial no longer tests what it promised to test.',{bias:'bad'}]]},
+ {c:'bias',t:'An unblinding email',s:'A research assistant accidentally emails you the code list showing which pupils got the probiotic. You are supposed to stay blinded until the end.',o:[
+  ['good','Delete it unopened, report the slip to Dr. Aina and the monitoring board, and step back from any subjective ratings.','The board logs the incident and adjusts the procedure. Your judgement stays clean.'],
+  ['mid','Open it only to "check it\'s the right file", then delete it.','You saw enough. Now every judgement you make about the data carries a shadow.'],
+  ['bad','Keep it. It will help you understand the data sooner.','You now know which pupils are which, and your shares know it too.']]},
+ {c:'vuln',t:'Rashes',s:'Three pupils have reported rashes. Dr. Aina has not mentioned them in her latest safety report.',o:[
+  ['good','Raise it with Dr. Aina, and make sure the cases go to the safety monitoring board.','The board reviews the cases within days and adjusts the dose.'],
+  ['mid','Mention it to Dr. Aina and leave the decision to her.','She is overloaded. Your note sits in her inbox for two weeks.'],
+  ['bad','Stay quiet. It is not your role, and it could hurt the share price.','More pupils develop rashes. When it comes out, your silence is part of the story.']]},
+ {c:'coerce',t:'Ahmad\'s worry',s:'Ahmad, a BioNilai technician in the trial, tells you privately: "I want to stop, but I\'m worried my supervisor will find out."',o:[
+  ['good','Tell him he can withdraw at any time without giving a reason, and arrange it so his supervisor is not informed.','Ahmad withdraws the same day. Nobody at the factory is told.'],
+  ['mid','Suggest he stays until the end, since "it\'s only a few more weeks".','Ahmad stays. He did not really choose to.'],
+  ['bad','Remind him the company is counting on staff support.','Ahmad stays, and he tells his colleagues that withdrawing is not really an option.']]},
+ {c:'conf',t:'"Send it tonight"',s:'En. Harith, the investor, messages you: "Send me the full dataset on WhatsApp tonight. With names. I want to see who\'s who."',o:[
+  ['good','Refuse. Investors do not receive trial data, and identifiable data never leaves secure storage.','Harith is annoyed. The data stays where it belongs.'],
+  ['mid','Send it, but replace names with initials.','Initials plus age plus school is enough to identify most of the pupils.'],
+  ['bad','Send it. He is the investor.','The file is now on a phone you do not control, with 120 children\'s names and health data in it.']]},
+ {c:'trans',t:'The paper',s:'The paper is ready to submit. How do you publish it?',o:[
+  ['good','Publish all outcomes as registered, declare every competing interest, and deposit the anonymised data in a public repository.',st=>st.coi==='good'?'Reviewers can check everything. Your declared shares are noted, and the paper stands.':'Reviewers can check everything, including your competing interests, declared at last. Some readers ask why it took until now.'],
+  ['mid','Publish the main result, and leave the disappointing secondary outcomes for "another paper later".','The other paper never comes. Other scientists build on an incomplete picture.'],
+  ['bad','Publish only the positive findings, with no competing-interest statement.',st=>st.coi!=='good'?'A reader matches your name to BioNilai\'s shareholder list. The paper is retracted.':'A reviewer compares the paper with the trial registry and finds missing outcomes. The paper is retracted.']]}
+ ],
+ end:{trusted:'The results were less exciting than BioNilai hoped, but they are honest and checkable. Your declared interest and transparent analysis mean your work is trusted.',
+  investigation:'The paper is published, but other scientists raise questions about the analysis. A journal investigation begins, and your shares come up.',
+  shutdown:'The paper is retracted and the university opens a misconduct inquiry. Your undeclared shares are at the centre of it.'},
+ extra:st=>st.coi==='bad'&&st.bias!=='good'?'Your shares went up when the results looked good. That is exactly what a conflict of interest looks like from the outside.':'',
+ reflect:'You never lied about a number. Where, in your decisions, could bias still have crept in?'}
+];
+
+const PTS={good:2,mid:1,bad:0}, DT={good:8,mid:-6,bad:-14};
+let st={screen:'home'};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=(v)=>typeof v==='function'?v(st):v;
+const role=()=>ROLES.find(r=>r.id===st.role);
+const av=r=>`<div class="av" style="background:${r.color}">${r.ini}</div>`;
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function meter(){
+  const m=document.getElementById('meter');
+  const on=['intro','q','fb','end'].includes(st.screen);
+  m.style.display=on?'flex':'none';
+  if(on){document.getElementById('mfill').style.width=st.trust+'%';document.getElementById('mval').textContent=st.trust;}
+}
+
+function home(){
+  app.innerHTML=`<section class="band hero"><div class="wrap case">
+   <div><h1>Who decides in the BioNilai trial?</h1>
+   <p>BioNilai Sdn Bhd has developed <b>NutriBiome Teen</b>, a fermented probiotic supplement it claims supports gut health and immunity in teenagers. Before launch, the company wants a 12-week clinical trial with <b>120 secondary school pupils aged 13 to 17</b> in schools around Nilai.</p>
+   <p>Time is short. The investors want the product on shelves within six months. Four people will make the decisions that shape this trial.</p></div>
+   <svg viewBox="0 0 320 240" aria-label="A capsule beside a consent form">
+    <rect x="150" y="18" width="140" height="190" rx="10" fill="#ffffff"/>
+    <rect x="190" y="8" width="60" height="22" rx="6" fill="#ff6b4a"/>
+    <g fill="#cfe0e4"><rect x="168" y="50" width="104" height="8" rx="4"/><rect x="168" y="68" width="88" height="8" rx="4"/><rect x="168" y="86" width="98" height="8" rx="4"/><rect x="168" y="104" width="70" height="8" rx="4"/></g>
+    <rect x="168" y="132" width="16" height="16" rx="3" fill="none" stroke="#0f3b4c" stroke-width="3"/><path d="M171 140l4 4 8-9" stroke="#1f9d6a" stroke-width="3" fill="none"/>
+    <rect x="192" y="136" width="70" height="8" rx="4" fill="#cfe0e4"/>
+    <path d="M168 186c14-14 26 6 40-6s22 4 34-4" stroke="#0f3b4c" stroke-width="3" fill="none"/>
+    <ellipse cx="96" cy="216" rx="70" ry="10" fill="#082733"/>
+    <g transform="rotate(-35 92 140)"><rect x="40" y="112" width="104" height="56" rx="28" fill="#ff6b4a"/><path d="M92 112h24a28 28 0 0 1 0 56H92z" fill="#ffffff"/><rect x="52" y="122" width="30" height="8" rx="4" fill="#ffffff" opacity=".45"/></g>
+   </svg></div></section>
+  <section class="band"><div class="wrap">
+   <h2>Choose your role</h2>
+   <p>Each person in your group plays a different role. You will make 8 decisions. Every choice has consequences, and some come back to you later.</p>
+   <div class="roles">${ROLES.map(r=>`<button class="role" data-r="${r.id}"><div class="who">${av(r)}<div><h3 style="margin:0">${r.title}</h3><small>${r.name}</small></div></div><span>${r.blurb}</span></button>`).join('')}</div>
+  </div></section>
+  <section class="band cta"><div class="wrap">
+   <h2>Finished playing?</h2>
+   <p>Sit with your group, keep your decision logs open, and complete the group worksheet together on one device.</p>
+   <button class="btn" data-a="ws">Open the group worksheet</button>
+  </div></section>`;
+}
+
+function intro(){
+  const r=role();
+  app.innerHTML=`<section class="band"><div class="q">
+   <div class="step">${av(r)}<div><b style="color:var(--ink);font-size:18px">${r.name}</b><br>${r.title}</div></div>
+   <div class="sit">${r.intro}</div>
+   <p>Your decisions will touch on consent, vulnerable participants, coercion, conflicts of interest, bias, confidentiality and transparency. Watch the <b>public trust</b> meter at the top.</p>
+   <div class="row"><button class="btn" data-a="start">Begin</button><button class="btn ghost" data-a="home">Change role</button></div>
+  </div></section>`;
+}
+
+function question(){
+  const r=role(),q=r.q[st.i];
+  if(!st.order[st.i])st.order[st.i]=shuffle([0,1,2]);
+  app.innerHTML=`<section class="band"><div class="q">
+   <div class="step"><span>Decision ${st.i+1} of ${r.q.length}</span><span class="chip">${C[q.c]}</span></div>
+   <h2>${q.t}</h2>
+   <div class="sit">${val(q.s)}</div>
+   <div class="opts">${st.order[st.i].map(k=>`<button class="opt" data-o="${k}">${q.o[k][1]}</button>`).join('')}</div>
+  </div></section>`;
+}
+
+function feedback(){
+  const r=role(),q=r.q[st.i],p=st.picks[st.i],o=q.o[p];
+  const last=st.i===r.q.length-1;
+  app.innerHTML=`<section class="band"><div class="q">
+   <div class="step"><span>Decision ${st.i+1} of ${r.q.length}</span><span class="chip">${C[q.c]}</span></div>
+   <h2>${q.t}</h2>
+   <div class="picked">You chose: ${o[1]}</div>
+   <div class="fb ${o[0]}"><b>What happens next</b><br>${val(o[2])}</div>
+   <button class="btn" data-a="next">${last?'See the outcome':'Next decision'}</button>
+  </div></section>`;
+}
+
+function outcome(){
+  const r=role();
+  const types=st.picks.map((p,i)=>r.q[i].o[p][0]);
+  const pts=types.reduce((a,t)=>a+PTS[t],0);
+  const critBad=r.critical.some(i=>types[i]==='bad');
+  const e=critBad||pts<=7?'shutdown':(pts>=13&&!types.includes('bad')?'trusted':'investigation');
+  const head={trusted:'Trusted trial',investigation:'Under investigation',shutdown:'Trial shut down'}[e];
+  const x=r.extra(st);
+  st.ending=e;
+  app.innerHTML=`<section class="band"><div class="q">
+   <div class="end ${e}"><h2 style="color:#fff">${head}</h2><p style="margin:0">${r.end[e]}</p>${x?`<p style="margin:12px 0 0">${x}</p>`:''}</div>
+   <div class="reflect"><b>Think about it</b><br>${r.reflect}</div>
+   <h3>Your decision log</h3>
+   <p style="color:var(--muted);font-size:15px">Bring this to your group. You will need it for the worksheet.</p>
+   <div class="log">${r.q.map((q,i)=>{const o=q.o[st.picks[i]];return `<div><span class="dot ${o[0]}"></span><div><span class="chip">${C[q.c]}</span> <b>${q.t}</b><p>You chose: ${o[1]}</p><p style="color:var(--muted)">Result: ${val(o[2])}</p></div></div>`}).join('')}</div>
+   <div class="row"><button class="btn" data-a="ws">Open the group worksheet</button><button class="btn ghost" data-a="replay">Play this role again</button><button class="btn ghost" data-a="home">Try another role</button></div>
+  </div></section>`;
+}
+
+const WS=[
+ {p:'Part A',t:'Incident report',i:'Each member reports on their own role, using their decision log.',roles:true,f:[
+  ['big','The decision that mattered most, and what happened because of it'],
+  ['why','The ethical principle at stake in that decision. Explain why it matters in a clinical trial.']]},
+ {p:'Part B',t:'Connect the dots',i:'Compare your four logs. The roles did not act alone.',f:[
+  ['b1','Trace one chain of cause and effect','Start with a decision in one role that created pressure or harm in another role. Explain each link in the chain.'],
+  ['b2','Which role had the most power to prevent harm to participants?','Justify your answer with evidence from your logs.'],
+  ['b3','Find one choice that looked reasonable but still caused problems','Analyse why it failed.']]},
+ {p:'Part C',t:'Fix the protocol',i:'Rewrite BioNilai\'s trial protocol so that it could be approved. Use what you experienced in the scenario.',f:[
+  ['c1','Two steps to gather agreement properly and ethically from pupils aged 13 to 17'],
+  ['c2','Two reasons why a parent\'s or guardian\'s signature alone is not enough in this trial'],
+  ['c3','Two extra protections this trial needs compared with a trial in healthy adults'],
+  ['c4','BioNilai wants to test the product on its own staff. Four ethical difficulties this raises','For each difficulty, add how it should be handled.'],
+  ['c5','Four practical ways to prevent conflicts of interest among researchers, sponsors and investors']]},
+ {p:'Part D',t:'Verdict',i:'You will present this to the ethics committee.',f:[
+  ['d1','Should the NutriBiome Teen trial go ahead?','Yes, no, or yes with conditions. Explain.'],
+  ['d2','Your key conditions'],
+  ['d3','Main points of your 2-minute presentation']]}
+];
+let ans={};
+try{ans=JSON.parse(localStorage.getItem('bionilai-ws')||'{}')||{}}catch(e){}
+const saveAns=()=>{try{localStorage.setItem('bionilai-ws',JSON.stringify(ans))}catch(e){}};
+const fld=(id,lab,sub,one)=>`<label for="w-${id}">${esc(lab)}${sub?`<small>${esc(sub)}</small>`:''}</label>`+(one?`<input id="w-${id}" data-w="${id}" value="${esc(ans[id]||'')}">`:`<textarea id="w-${id}" data-w="${id}">${esc(ans[id]||'')}</textarea>`);
+
+function ws(){
+  app.innerHTML=`<section class="band ws"><div class="q">
+   <h1>Group worksheet</h1>
+   <p>Your answers are saved on this device as you type. When you finish, save a copy or show it to your lecturer.</p>
+   <div class="grid2">${fld('group','Group name','',1)}${ROLES.map(r=>fld('m-'+r.id,r.title,'',1)).join('')}</div>
+   ${WS.map(s=>`<div class="part"><h2>${s.p}: ${s.t}</h2><p>${s.i}</p>${s.roles?ROLES.map(r=>`<div class="rolehead">${av(r)}<h3 style="margin:0">${r.title}</h3></div>${s.f.map(f=>fld(r.id+'-'+f[0],f[1],f[2])).join('')}`).join(''):s.f.map(f=>fld(f[0],f[1],f[2])).join('')}</div>`).join('')}
+   <div class="tools"><div class="row"><button class="btn" data-a="print">Print or save as PDF</button><button class="btn ghost" data-a="copy">Copy answers</button><button class="btn ghost" data-a="dl">Download .txt</button><button class="btn ghost" data-a="home">Back to roles</button><button class="btn ghost" data-a="clear" id="clr">Clear answers</button></div><div id="note" aria-live="polite"></div></div>
+  </div></section>`;
+}
+
+function wsText(){
+  const L=[];const g=k=>(ans[k]||'').trim()||'-';
+  L.push('BioNilai trial decisions: group worksheet','Group: '+g('group'));
+  ROLES.forEach(r=>L.push(r.title+': '+g('m-'+r.id)));
+  WS.forEach(s=>{L.push('',s.p+': '+s.t);
+    if(s.roles)ROLES.forEach(r=>{L.push('',r.title);s.f.forEach(f=>L.push(f[1]+':',g(r.id+'-'+f[0])))});
+    else s.f.forEach(f=>L.push('',f[1]+':',g(f[0])));});
+  return L.join('\n');
+}
+function fillPrint(){
+  const g=k=>esc((ans[k]||'').trim()||'-');
+  document.getElementById('printout').innerHTML=`<h2>BioNilai trial decisions: group worksheet</h2><p>Group: ${g('group')}</p>${ROLES.map(r=>`<p>${r.title}: ${g('m-'+r.id)}</p>`).join('')}`+
+   WS.map(s=>`<h3>${s.p}: ${s.t}</h3>`+(s.roles?ROLES.map(r=>`<p><b>${r.title}</b></p>`+s.f.map(f=>`<p><b>${esc(f[1])}</b>${g(r.id+'-'+f[0])}</p>`).join('')).join(''):s.f.map(f=>`<p><b>${esc(f[1])}</b>${g(f[0])}</p>`).join(''))).join('');
+}
+addEventListener('beforeprint',fillPrint);
+const note=t=>{const n=document.getElementById('note');if(n)n.textContent=t;};
+
+function render(){
+  ({home,intro,q:question,fb:feedback,end:outcome,ws})[st.screen]();
+  meter();
+  window.scrollTo({top:0});
+  window.claude?.hot?.snapshot?.(()=>({st,ans}));
+}
+
+function begin(id){st={screen:'intro',role:id,i:0,picks:[],order:[],trust:50};render();}
+
+app.addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.dataset.r)return begin(b.dataset.r);
+  if(b.dataset.o){
+    const k=+b.dataset.o,o=role().q[st.i].o[k];
+    st.picks[st.i]=k;
+    if(o[3])Object.assign(st,o[3]);
+    st.trust=Math.max(0,Math.min(100,st.trust+DT[o[0]]));
+    st.screen='fb';return render();
+  }
+  const a=b.dataset.a;
+  if(a==='home'){st={screen:'home'};render();}
+  else if(a==='start'){st.screen='q';render();}
+  else if(a==='next'){if(st.i<role().q.length-1){st.i++;st.screen='q';}else st.screen='end';render();}
+  else if(a==='replay')begin(st.role);
+  else if(a==='ws'){st={screen:'ws'};render();}
+  else if(a==='print'){fillPrint();try{window.print()}catch(e){}setTimeout(()=>note('If no print window opened, use Copy answers instead.'),800);}
+  else if(a==='copy'){navigator.clipboard.writeText(wsText()).then(()=>note('Answers copied.'),()=>note('Copy was blocked on this device.'));}
+  else if(a==='dl'){try{const u=URL.createObjectURL(new Blob([wsText()],{type:'text/plain'}));const l=document.createElement('a');l.href=u;l.download='BioNilai_worksheet_'+((ans.group||'group').replace(/[^A-Za-z0-9 _-]/g,'').trim()||'group')+'.txt';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);note('If nothing downloaded, use Copy answers instead.');}catch(e){note('Download is not available here. Use Copy answers.');}}
+  else if(a==='clear'){if(b.dataset.sure){ans={};saveAns();render();}else{b.dataset.sure='1';b.textContent='Tap again to clear everything';}}
+});
+
+app.addEventListener('input',ev=>{
+  const k=ev.target.dataset.w;if(!k)return;
+  ans[k]=ev.target.value;saveAns();
+  window.claude?.hot?.snapshot?.(()=>({st,ans}));
+});
+
+const boot=d=>{const s=d&&d.st?d.st:d;if(d&&d.ans)ans=Object.assign(ans,d.ans);if(s&&s.screen&&(s.screen==='home'||s.screen==='ws'||ROLES.some(r=>r.id===s.role)))st=s;render();};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
